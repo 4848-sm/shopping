@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>はじめてのおつかい</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- ホーム画面 -->
+        <div id="home-screen" class="screen active">
+            <div class="header">
+                <h1>はじめてのおつかい</h1>
+                <p>動物たちがお使いをお願いしています</p>
+            </div>
+            <div class="home-content">
+                <h2>誰のおつかいを手伝う？</h2>
+                <div class="animal-grid" id="animal-grid">
+                    <!-- 動物カードは動的に生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 依頼画面 -->
+        <div id="request-screen" class="screen">
+            <div class="header">
+                <h1 id="animal-title">うさぎからのお願い</h1>
+                <p>お買い物をお願いします！</p>
+            </div>
+            <div class="home-content">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 30px; margin-bottom: 30px;">
+                    <img id="animal-image" src="" alt="動物" style="width: 500px; height: 500px; object-fit: contain;">
+                    <div style="flex: 1; max-width: 500px;">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                            <h3 style="color: #333; margin-bottom: 10px;">買い物リスト</h3>
+                            <div id="shopping-list" style="font-size: 1.1em; line-height: 1.6;"></div>
+                        </div>
+                        <div style="background: #ffe6e6; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                            <h3 style="color: #333; margin-bottom: 10px;">予算</h3>
+                            <div id="budget-info" style="font-size: 1.3em; font-weight: bold; color: #ff6b6b; margin-bottom: 10px;"></div>
+                            <div id="budget-money-display" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; justify-content: center;"></div>
+                            <div id="budget-message" style="font-size: 0.9em; color: #666; margin-top: 10px;"></div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <button class="btn" onclick="uiManager.startShoppingWithBudget()">お買い物に行く！</button>
+                            <button class="btn back-btn" onclick="uiManager.goToHome()">戻る</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <!-- ボタンは右側の情報エリアに移動 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 買い物画面 -->
+        <div id="shopping-screen" class="screen">
+            <div class="header">
+                <h1>お買い物</h1>
+                <p id="recipe-name">カレーライス</p>
+            </div>
+            
+            <div class="main-content">
+                <div class="shop-area">
+                    <div class="shop-layout">
+                        <!-- 左側：バラ売り・まとめ買い商品（1列） -->
+                        <div class="bulk-section">
+                            <div class="section-title">バラ売り・まとめ買い商品</div>
+                            <div class="bulk-products-grid" id="bulk-products"></div>
+                        </div>
+                        
+                        <!-- 右側：単品・パック商品（2列） -->
+                        <div class="single-section">
+                            <div class="section-title">単品・パック商品</div>
+                            <div class="single-products-grid" id="single-products"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cart-area">
+                    <div class="section-title">買い物リスト</div>
+                    <div id="shopping-list-check" style="margin-bottom: 20px;"></div>
+                    
+                    <div class="section-title">予算</div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>予算:</span>
+                            <span id="budget-display">0円</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>使用:</span>
+                            <span id="spent-display">0円</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-weight: bold; border-top: 2px solid #ddd; padding-top: 10px;">
+                            <span>残り:</span>
+                            <span id="remaining-display">0円</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">買い物かご</div>
+                    <div class="cart-items" id="cart-items">
+                        <div class="empty-cart">まだ何も入っていません</div>
+                    </div>
+                    <div class="cart-total" id="cart-total">
+                        合計: 0円
+                    </div>
+                    <button class="btn" id="checkout-btn" onclick="uiManager.goToRegister()" disabled>
+                        レジに行く
+                    </button>
+                    <button class="btn back-btn" onclick="uiManager.goToHome()">
+                        ホームに戻る
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- レジ画面 -->
+        <div id="register-screen" class="screen">
+            <div class="header">
+                <h1>セルフレジ</h1>
+                <p>お金を選んでお支払いしよう！</p>
+            </div>
+            
+            <div class="register-content">
+                <div class="register-layout">
+                    <div class="money-area">
+                        <div class="section-title">お札</div>
+                        <div class="money-grid" id="bills-grid"></div>
+                        
+                        <div class="section-title">硬貨</div>
+                        <div class="money-grid" id="coins-grid"></div>
+                    </div>
+                    
+                    <div class="payment-area">
+                        <div class="section-title">お支払い</div>
+                        <div class="payment-info">
+                            <div class="payment-row">
+                                <span>予算:</span>
+                                <span id="budget-amount">0円</span>
+                            </div>
+                            <div class="payment-row">
+                                <span>商品代金:</span>
+                                <span id="total-amount">0円</span>
+                            </div>
+                            <div class="payment-row">
+                                <span>お支払い:</span>
+                                <span id="paid-amount">0円</span>
+                            </div>
+                            <div class="payment-row total">
+                                <span>お釣り:</span>
+                                <span id="change-amount">0円</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 選択したお金の表示 -->
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <h4 style="color: #333; margin-bottom: 10px;">選択したお金:</h4>
+                            <div id="selected-money-display" style="display: flex; flex-wrap: wrap; gap: 5px; min-height: 40px; align-items: center;">
+                                <span style="color: #999; font-style: italic;">まだ選択されていません</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn" id="complete-btn" onclick="uiManager.completePayment()" disabled>
+                            お支払い完了
+                        </button>
+                        <button class="btn back-btn" onclick="uiManager.goToShopping()">
+                            買い物に戻る
+                        </button>
+                        <button class="btn back-btn" onclick="uiManager.resetPayment()">
+                            リセット
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="result-screen" class="screen">
+            <div class="header">
+                <h1>お疲れさま！</h1>
+                <p>お買い物完了！</p>
+            </div>
+            
+            <div class="result-content">
+                <div id="completed-dishes-area">
+                    <!-- 複数の料理画像がここに動的に追加される -->
+                </div>
+                
+                <div class="animal-message" id="animal-message">
+                    <!-- 全動物のメッセージがここに表示される -->
+                </div>
+                
+                <button class="btn" onclick="uiManager.goToHome()">
+                    もう一度遊ぶ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScriptファイルの読み込み -->
+    <script src="data/gameData.js"></script>
+    <script src="js/moneyCalculator.js"></script>
+    <script src="js/displayManager.js"></script>
+    <script src="js/gameLogic.js"></script>
+    <script src="js/uiManager.js"></script>
+    <script>
+        // 初期化実行
+        document.addEventListener('DOMContentLoaded', function() {
+            uiManager.init();
+        });
+    </script>
+</body>
+</html>
